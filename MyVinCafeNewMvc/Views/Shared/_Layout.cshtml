@@ -1,0 +1,142 @@
+﻿@{
+    // 1. KITA CEK DULU APAKAH YANG MENGAKSES INI PEGAWAI ATAU PELANGGAN
+    bool isPegawai = User.IsInRole("Admin") || User.IsInRole("Owner") || User.IsInRole("Supervisor") || User.IsInRole("Kasir");
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MyVinCafe</title>
+    <!-- CSS Bootstrap dan Font -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Layout.css" />
+</head>
+<body>
+
+    @if (isPegawai)
+    {
+        // ==========================================
+        // TAMPILAN KHUSUS ADMIN & PEGAWAI (SIDEBAR)
+        // ==========================================
+        <div id="app-container">
+            <!-- SIDEBAR NAV -->
+            <nav class="sidebar d-flex flex-column" style="height: 100vh; position: fixed; width: 250px; background: white; border-right: 3px solid #A0D2EB;">
+                <div class="sidebar-header" style="padding: 2rem 1rem; text-align: center; background: linear-gradient(135deg, #A0D2EB, #4A90E2); color: white; border-bottom-right-radius: 30px;">
+                    <h4><i class="fas fa-campground"></i> MyVinCafe</h4>
+                    <span class="small">Admin Panel</span>
+                </div>
+                
+                <div class="mt-4 flex-grow-1 overflow-auto">
+                    @if (User.IsInRole("Admin"))
+                    {
+                    <a href="@Url.Action("Dashboard", "Admin")" class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <i class="fas fa-th-large"></i> <span>Dashboard</span>
+                    </a>
+                    <a href="@Url.Action("Index", "User")" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "User" ? "active" : "")">
+                        <i class="fas fa-users-cog"></i> <span>Manajemen Pegawai</span>
+                    </a>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                    {
+                    <a href="@Url.Action("Index", "Menu")" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Menu" ? "active" : "")">
+                        <i class="fas fa-utensils"></i> <span>Manajemen Menu</span>
+                    </a>
+                    <a href="@Url.Action("Index", "Alat")" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Alat" ? "active" : "")">
+                        <i class="fas fa-tools"></i> <span>Manajemen Alat</span>
+                    </a>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Owner"))
+                    {
+                    <a href="@Url.Action("Index", "Bahan")" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Bahan" ? "active" : "")">
+                        <i class="fas fa-boxes"></i> <span>Manajemen Bahan</span>
+                    </a>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Kasir"))
+                    {
+                    <a href="@Url.Action("Index", "Kasir")" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Kasir" ? "active" : "")">
+                        <i class="fas fa-cash-register"></i> <span>Sistem Kasir</span>
+                    </a>
+                    }
+                </div>
+
+                <div class="p-3 border-top bg-light">
+                    <div class="d-flex flex-column">
+                        <span class="small text-muted mb-1">Login sebagai:</span>
+                        <span class="fw-bold text-primary mb-3"><i class="fas fa-user-circle me-1"></i> @User.FindFirst("NamaLengkap")?.Value</span>
+                        <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger btn-sm rounded-3 fw-bold">
+                            <i class="fas fa-sign-out-alt me-1"></i> Keluar
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="main-content-admin">
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        // ==========================================
+        // TAMPILAN KHUSUS PELANGGAN / TAMU (TOP NAVBAR)
+        // ==========================================
+        
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+            <div class="container">
+                <a class="navbar-brand fw-bold text-primary" asp-controller="Customer" asp-action="Index">
+                    <i class="fas fa-campground me-2"></i> MyVinCafe
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#customerNav" aria-controls="customerNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="customerNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 fw-bold">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Customer" asp-action="Index">Beranda</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Customer" asp-action="Menu">Menu Kafe</a>
+                        </li>
+                    </ul>
+                    
+                    <div class="d-flex align-items-center">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <!-- Info Member jika sudah login -->
+                            <span class="navbar-text me-3 fw-bold text-success">
+                                <i class="fas fa-crown text-warning me-1"></i> Halo, @User.FindFirst("NamaLengkap")?.Value!
+                            </span>
+                            <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger btn-sm rounded-pill fw-bold px-3">
+                                <i class="fas fa-sign-out-alt"></i> Keluar
+                            </a>
+                        }
+                        else
+                        {
+                            <!-- Tombol Login/Daftar untuk Tamu -->
+                            <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-primary rounded-pill fw-bold px-4 me-2">Masuk</a>
+                            <a asp-controller="Auth" asp-action="Register" class="btn btn-primary rounded-pill fw-bold px-4">Daftar</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content-customer container">
+            @RenderBody()
+        </main>
+    }
+
+    <!-- Script Bootstrap dan jQuery -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

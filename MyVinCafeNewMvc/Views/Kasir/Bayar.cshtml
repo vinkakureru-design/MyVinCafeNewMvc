@@ -1,0 +1,140 @@
+﻿@model MyVinCafeNewMvc.Models.OrderCafe
+
+@{
+    ViewData["Title"] = "Proses Pembayaran";
+}
+
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="yuru-card p-4 shadow-sm border-0 rounded-4">
+            <h4 class="fw-bold mb-4 border-bottom pb-2">
+                <i class="fas fa-wallet text-primary me-2"></i> Pembayaran Pesanan #@Model.Id.ToString("D4")
+            </h4>
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger shadow-sm"><i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]</div>
+            }
+
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Nama Pemesan:</span>
+                <span class="fw-bold">@Model.NamaPemesan</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Total Harga Asli:</span>
+                <span>Rp @Model.TotalHargaAsli.ToString("N0")</span>
+            </div>
+            
+            @if (Model.Diskon > 0)
+            {
+                <div class="d-flex justify-content-between mb-2 text-success">
+                    <span>Diskon Member (5%):</span>
+                    <span>- Rp @Model.Diskon.ToString("N0")</span>
+                </div>
+            }
+
+            <div class="p-3 bg-light rounded-3 my-3 text-center border">
+                <h6 class="text-muted mb-1">Total Tagihan</h6>
+                <h2 class="text-primary fw-bold mb-0">Rp @Model.TotalBayar.ToString("N0")</h2>
+                <!-- Hidden input untuk patokan JavaScript -->
+                <input type="hidden" id="tagihanBayar" value="@Model.TotalBayar" />
+            </div>
+
+            <!-- Form Eksekusi Pembayaran -->
+            <form asp-action="ProsesBayar" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Uang Diterima (Rp)</label>
+                    <div class="input-group input-group-lg mb-2 shadow-sm">
+                        <span class="input-group-text bg-white text-muted">Rp</span>
+                        <input type="number" class="form-control fw-bold" name="uangDiterima" id="inpUang" required placeholder="0" min="@Model.TotalBayar" />
+                    </div>
+                </div>
+
+                <!-- TOMBOL NOMINAL CEPAT & QRIS -->
+                <div class="mb-4 p-3 bg-white border rounded-3 shadow-sm">
+                    <label class="form-label fw-bold small text-muted mb-2 d-block border-bottom pb-1">Input Cepat Kasir (Klik untuk tambah)</label>
+                    <div class="d-flex flex-wrap gap-2 justify-content-center mb-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="tambahNominal(2000)">+2k</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="tambahNominal(5000)">+5k</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="tambahNominal(10000)">+10k</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="tambahNominal(20000)">+20k</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="tambahNominal(50000)">+50k</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="tambahNominal(100000)">+100k</button>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-info text-white btn-sm flex-fill fw-bold shadow-sm" onclick="setUangPasAtauQris()">
+                            <i class="fas fa-qrcode me-1"></i> QRIS / Uang Pas
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm px-3 shadow-sm" onclick="resetNominal()">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4 d-flex justify-content-between align-items-center p-3 bg-success bg-opacity-10 rounded-3 border border-success">
+                    <span class="fw-bold text-success">Kembalian:</span>
+                    <h4 class="fw-bold text-success mb-0" id="txtKembalian">Rp 0</h4>
+                </div>
+
+                <div class="d-flex gap-2 border-top pt-3">
+                    <a asp-action="Index" class="btn btn-light border shadow-sm flex-fill fw-bold text-muted">Batal</a>
+                    <button type="submit" class="btn btn-primary shadow-sm flex-fill fw-bold" id="btnProses" disabled>
+                        <i class="fas fa-check-circle me-1"></i> Selesaikan Pesanan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const inpUang = document.getElementById('inpUang');
+        const tagihanBayar = parseFloat(document.getElementById('tagihanBayar').value);
+        const txtKembalian = document.getElementById('txtKembalian');
+        const btnProses = document.getElementById('btnProses');
+
+        // Fungsi Inti untuk Menghitung Kembalian
+        function hitungKembalian() {
+            let uang = parseFloat(inpUang.value) || 0;
+            let kembalian = uang - tagihanBayar;
+
+            if (kembalian >= 0) {
+                txtKembalian.innerText = 'Rp ' + kembalian.toLocaleString('id-ID');
+                txtKembalian.classList.remove('text-danger');
+                txtKembalian.classList.add('text-success');
+                btnProses.disabled = false; // Buka kunci tombol proses
+            } else {
+                txtKembalian.innerText = 'Uang Kurang!';
+                txtKembalian.classList.remove('text-success');
+                txtKembalian.classList.add('text-danger');
+                btnProses.disabled = true; // Kunci tombol proses
+            }
+        }
+
+        // Panggil fungsi hitung otomatis saat kasir mengetik manual
+        inpUang.addEventListener('input', hitungKembalian);
+
+        // Fungsi: Tambah Nominal dari Tombol Cepat (+2k, +5k, dst)
+        function tambahNominal(nominal) {
+            let uangSekarang = parseFloat(inpUang.value) || 0;
+            inpUang.value = uangSekarang + nominal;
+            hitungKembalian(); // Hitung ulang kembalian
+        }
+
+        // Fungsi: Uang Pas atau Bayar Pakai QRIS
+        function setUangPasAtauQris() {
+            inpUang.value = tagihanBayar;
+            hitungKembalian(); // Kembalian pasti Rp 0
+        }
+
+        // Fungsi: Kosongkan Kolom Input
+        function resetNominal() {
+            inpUang.value = '';
+            hitungKembalian();
+        }
+    </script>
+}

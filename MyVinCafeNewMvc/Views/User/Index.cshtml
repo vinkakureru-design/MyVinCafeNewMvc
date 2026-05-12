@@ -1,0 +1,70 @@
+﻿@model IEnumerable<MyVinCafeNewMvc.Models.Users>
+
+@{
+    ViewData["Title"] = "Manajemen Karyawan";
+}
+
+<div class="page-section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Manajemen Karyawan</h2>
+        <!-- Tombol ini mengarah ke Action Create di UserController -->
+        <a href="@Url.Action("Create", "User")" class="btn btn-yuru">
+            <i class="fas fa-plus me-2"></i> Tambah Karyawan
+        </a>
+    </div>
+
+    <div class="table-responsive yuru-card p-3">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Username</th>
+                    <th>Nama Lengkap</th>
+                    <th>Email</th>
+                    <th>Bagian</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Melakukan iterasi pada data yang dikirim dari Database melalui UserController -->
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@item.Username</td>
+                            <td>@item.NamaLengkap</td>
+                            <td>@item.Email</td>
+                            <td>@item.Role</td>
+                            <td>
+                                @if (item.UserIsEmployee)
+                                {
+                                    <span class="text-success"><i class="fas fa-check-circle"></i> Pegawai</span>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary"><i class="fas fa-user"></i> Member</span>
+                                }
+                            </td>
+                            <td>
+                                <!-- Tombol aksi yang mengarah ke Action yang sesuai di UserController -->
+                                <a href="@Url.Action("Details", "User", new { id = item.Id })" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-info-circle"></i>
+                                </a>
+                                <a href="@Url.Action("Delete", "User", new { id = item.Id })" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Belum ada data pengguna.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

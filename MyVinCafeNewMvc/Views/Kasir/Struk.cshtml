@@ -1,0 +1,100 @@
+﻿@model MyVinCafeNewMvc.Models.OrderCafe
+
+@{
+    ViewData["Title"] = "Struk Pembayaran";
+    Layout = null; // Menghilangkan sidebar & navbar agar khusus untuk diprint
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <title>Struk #@Model.Id</title>
+    <link rel="stylesheet" href="~/StrukStyle.css" />
+</head>
+<body>
+
+    <div class="struk-container">
+        <!-- Header -->
+        <div class="text-center">
+            <h2 style="margin: 0;">MyVinCafe</h2>
+            <p style="margin: 5px 0 0 0; font-size: 12px;">Jl. Perkemahan Yuru Camp No. 1</p>
+            <p style="margin: 0; font-size: 12px;">Telp: 0812-3456-7890</p>
+        </div>
+        
+        <div class="divider"></div>
+
+        <!-- Info Order -->
+        <div style="font-size: 12px; margin-bottom: 10px;">
+            <div class="flex-between">
+                <span>Tgl:</span> <span>@Model.TanggalOrder.ToString("dd/MM/yy HH:mm")</span>
+            </div>
+            <div class="flex-between">
+                <span>No:</span> <span>#@Model.Id.ToString("D4")</span>
+            </div>
+            <div class="flex-between">
+                <span>Plg:</span> <span>@Model.NamaPemesan @(Model.IsMember ? "(Member)" : "")</span>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Item Pesanan -->
+        <table class="item-list">
+            @foreach (var item in Model.OrderDetails)
+            {
+                <tr>
+                    <td colspan="2">@item.NamaMenu</td>
+                </tr>
+                <tr>
+                    <td style="padding-left: 10px;">@item.Kuantitas x @item.HargaSatuan.ToString("N0")</td>
+                    <td class="text-right">@item.SubTotal.ToString("N0")</td>
+                </tr>
+            }
+        </table>
+
+        <div class="divider"></div>
+
+        <!-- Rincian Harga -->
+        <div class="flex-between fw-bold" style="font-size: 16px;">
+            <span>TOTAL</span>
+            <span>Rp @Model.TotalBayar.ToString("N0")</span>
+        </div>
+        
+        @if (Model.Diskon > 0)
+        {
+            <div class="flex-between" style="font-size: 12px;">
+                <span>Diskon (5%)</span>
+                <span>- @Model.Diskon.ToString("N0")</span>
+            </div>
+        }
+
+        <div style="margin-top: 10px;">
+            <div class="flex-between">
+                <span>Tunai</span>
+                <span>@Model.UangDiterima.ToString("N0")</span>
+            </div>
+            <div class="flex-between">
+                <span>Kembali</span>
+                <span>@Model.Kembalian.ToString("N0")</span>
+            </div>
+        </div>
+
+        <div class="divider" style="margin-top: 15px;"></div>
+
+        <!-- Footer -->
+        <div class="text-center" style="margin-top: 10px; font-size: 12px;">
+            <p style="margin: 0;">Terima kasih atas kunjungan Anda!</p>
+            <p style="margin: 0;">~ Selamat Menikmati Kopi & Santai ~</p>
+        </div>
+
+        <!-- Tombol Aksi (Akan hilang otomatis saat diprint) -->
+        <div class="text-center no-print" style="margin-top: 30px;">
+            <button onclick="window.print()" style="padding: 10px 20px; font-weight: bold; background: #4a90e2; color: white; border: none; cursor: pointer;">Cetak Struk</button>
+            <br><br>
+            <a href="/Kasir/Index" style="color: #000; text-decoration: underline; font-size: 14px;">Kembali ke Kasir</a>
+        </div>
+    </div>
+
+</body>
+</html>

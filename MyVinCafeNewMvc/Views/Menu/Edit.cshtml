@@ -1,0 +1,116 @@
+﻿@model MyVinCafeNewMvc.Models.MenuCafe
+
+@{
+    ViewData["Title"] = "Edit Menu";
+}
+
+<div class="page-section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-edit text-primary me-2"></i> Edit Menu</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="fas fa-arrow-left me-2"></i> Kembali ke Daftar
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="yuru-card p-4">
+                <!-- ENCTYPE SANGAT PENTING UNTUK UPLOAD GAMBAR -->
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-bold"></div>
+                    
+                    <!-- ID disembunyikan tapi WAJIB dikirim agar bisa di-update -->
+                    <input type="hidden" asp-for="Id" />
+                    <!-- Sembunyikan juga nama file lama untuk jaga-jaga kalau tidak ganti gambar -->
+                    <input type="hidden" asp-for="Gambar" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="NamaMenu" class="form-label small fw-bold">Nama Menu</label>
+                            <input asp-for="NamaMenu" class="form-control rounded-3" placeholder="Contoh: Kopi Arabica Camp" />
+                            <span asp-validation-for="NamaMenu" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Kategori" class="form-label small fw-bold">Kategori</label>
+                            <select asp-for="Kategori" class="form-select rounded-3">
+                                <option value="">-- Pilih Kategori --</option>
+                                <option value="Coffee">Coffee</option>
+                                <option value="Non-Coffee">Non-Coffee</option>
+                                <option value="Food">Food (Makanan Berat)</option>
+                                <option value="Snack">Snack (Camilan)</option>
+                                <option value="Dessert">Dessert</option>
+                            </select>
+                            <span asp-validation-for="Kategori" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Harga" class="form-label small fw-bold">Harga (Rp)</label>
+                            <input asp-for="Harga" type="number" class="form-control rounded-3" placeholder="Contoh: 25000" />
+                            <span asp-validation-for="Harga" class="text-danger small"></span>
+                        </div>
+
+                        <!-- UPLOAD FILE FIELD UNTUK EDIT -->
+                        <div class="col-md-6">
+                            <label for="gambarFile" class="form-label small fw-bold">Ganti Foto Menu</label>
+                            <!-- name="gambarFile" disesuaikan dengan parameter di Controller -->
+                            <input type="file" name="gambarFile" id="gambarFile" class="form-control rounded-3" accept="image/*" />
+                            <small class="text-muted">Biarkan kosong jika tidak ingin mengganti foto.</small>
+                            
+                            <!-- Tampilkan preview kecil dari foto lama -->
+                            @if (!string.IsNullOrEmpty(Model.Gambar))
+                            {
+                                <div class="mt-2">
+                                    <span class="small fw-bold text-muted">Foto saat ini:</span><br />
+                                    <img src="~/img/menu/@Model.Gambar" alt="Preview" class="img-thumbnail mt-1" style="height: 60px; object-fit: cover;" />
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Deskripsi" class="form-label small fw-bold">Deskripsi</label>
+                            <textarea asp-for="Deskripsi" class="form-control rounded-3" rows="3" placeholder="Jelaskan sedikit tentang rasa atau bahan menu ini..."></textarea>
+                            <span asp-validation-for="Deskripsi" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <div class="form-check form-switch p-3 bg-light rounded-3 border">
+                                <!-- asp-for otomatis mengelola nilai true/false -->
+                                <input asp-for="IsAvailable" class="form-check-input ms-0 me-3" style="width: 2.5em; height: 1.25em;" />
+                                <label asp-for="IsAvailable" class="form-check-label fw-bold mt-1 @(Model.IsAvailable ? "text-success" : "text-danger")">
+                                    Status: @(Model.IsAvailable ? "Menu Tersedia" : "Menu Sedang Kosong/Habis")
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 text-end mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-yuru px-4 py-2">
+                                <i class="fas fa-save me-2"></i> Perbarui Menu
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    
+    <!-- Script opsional untuk mengubah warna label switch saat di-klik -->
+    <script>
+        $(document.ready(function() {
+            $('#IsAvailable').change(function() {
+                var label = $(this).next('label');
+                if ($(this).is(':checked')) {
+                    label.text('Status: Menu Tersedia').removeClass('text-danger').addClass('text-success');
+                } else {
+                    label.text('Status: Menu Sedang Kosong/Habis').removeClass('text-success').addClass('text-danger');
+                }
+            });
+        });
+    </script>
+}

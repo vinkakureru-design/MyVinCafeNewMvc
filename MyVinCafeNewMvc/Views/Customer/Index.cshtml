@@ -1,0 +1,88 @@
+﻿@model IEnumerable<MyVinCafeNewMvc.Models.MenuCafe>
+
+@{
+    ViewData["Title"] = "Beranda - MyVinCafe";
+    // Opsional: Kamu bisa membuat _LayoutCustomer.cshtml terpisah nanti jika navbar-nya mau dibedakan dari Admin
+}
+
+<!-- Hero Section -->
+<div class="bg-primary text-white rounded-4 p-5 mb-5 text-center shadow" style="background: linear-gradient(135deg, #4a90e2, #003366) !important;">
+    <i class="fas fa-campground fa-4x mb-3 opacity-75"></i>
+    <h1 class="display-4 fw-bold mb-3">Selamat Datang di MyVinCafe</h1>
+    <p class="lead mb-4 opacity-75">Tempat terbaik untuk bersantai, menikmati kopi premium, dan hidangan lezat.</p>
+    <a asp-controller="Customer" asp-action="Menu" class="btn btn-light btn-lg text-primary fw-bold px-5 rounded-pill shadow-sm">
+        <i class="fas fa-utensils me-2"></i> Pesan Sekarang
+    </a>
+</div>
+
+<!-- Tentang Kafe -->
+<div class="row align-items-center mb-5">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="bg-light rounded-4 p-5 h-100 text-center text-md-start">
+            <h2 class="fw-bold text-primary mb-3">Cerita Kami</h2>
+            <p class="text-muted">MyVinCafe didirikan dengan semangat untuk memberikan pengalaman bersantai yang hangat dan nyaman. Terinspirasi dari alam bebas, kami menyajikan kopi dari biji pilihan terbaik dan camilan yang dibuat dengan penuh cinta.</p>
+            <p class="text-muted mb-0">Baik Anda ingin mengerjakan tugas, nongkrong bersama teman, atau sekadar menikmati waktu sendiri, MyVinCafe adalah "tenda" singgah terbaik Anda.</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="row g-3">
+            <div class="col-6">
+                <div class="bg-white rounded-4 p-4 text-center shadow-sm border h-100">
+                    <i class="fas fa-coffee fa-2x text-primary mb-2"></i>
+                    <h5 class="fw-bold">Kopi Premium</h5>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="bg-white rounded-4 p-4 text-center shadow-sm border h-100">
+                    <i class="fas fa-wifi fa-2x text-primary mb-2"></i>
+                    <h5 class="fw-bold">Free Wi-Fi</h5>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="bg-white rounded-4 p-4 text-center shadow-sm border h-100">
+                    <i class="fas fa-couch fa-2x text-primary mb-2"></i>
+                    <h5 class="fw-bold">Nyaman</h5>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="bg-white rounded-4 p-4 text-center shadow-sm border h-100">
+                    <i class="fas fa-leaf fa-2x text-primary mb-2"></i>
+                    <h5 class="fw-bold">Semi-Outdoor</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rekomendasi Menu -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h2 class="fw-bold mb-0">Pilihan Terbaik Kami <i class="fas fa-star text-warning"></i></h2>
+        <a asp-action="Menu" class="text-decoration-none fw-bold">Lihat Semua Menu <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                    @if (!string.IsNullOrEmpty(item.Gambar))
+                    {
+                        <img src="~/img/menu/@item.Gambar" class="card-img-top" alt="@item.NamaMenu" style="height: 200px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-utensils fa-3x text-muted opacity-25"></i>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">@item.Kategori</span>
+                        <h5 class="card-title fw-bold">@item.NamaMenu</h5>
+                        <p class="text-success fw-bold mb-0">Rp @item.Harga.ToString("N0")</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

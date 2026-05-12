@@ -1,0 +1,70 @@
+﻿/* Gaya khusus struk thermal (lebar 58mm / 80mm) */
+body {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    color: #000;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.struk-container {
+    width: 300px; /* Cocok untuk printer kasir */
+    border: 1px solid #ddd;
+    padding: 15px;
+    background-color: #fff;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.fw-bold {
+    font-weight: bold;
+}
+
+.divider {
+    border-bottom: 1px dashed #000;
+    margin: 10px 0;
+}
+
+.flex-between {
+    display: flex;
+    justify-content: space-between;
+}
+
+.item-list {
+    width: 100%;
+    margin-bottom: 10px;
+    border-collapse: collapse;
+}
+
+    .item-list td {
+        padding: 3px 0;
+        vertical-align: top;
+    }
+
+/* Tombol print disembunyikan saat kertas dicetak */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    .struk-container {
+        border: none;
+        padding: 0;
+    }
+
+    body {
+        padding: 0;
+    }
+}

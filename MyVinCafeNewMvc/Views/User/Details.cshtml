@@ -1,0 +1,68 @@
+﻿@model MyVinCafeNewMvc.Models.Users
+
+@{
+    ViewData["Title"] = "Detail Karyawan";
+}
+
+<div class="page-section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-address-card text-primary me-2"></i> Detail Pengguna</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="fas fa-arrow-left me-2"></i> Kembali ke Daftar
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="yuru-card p-0 overflow-hidden">
+                <div class="bg-primary bg-gradient p-4 text-white text-center" style="background: linear-gradient(135deg, var(--yuru-sky), var(--yuru-dark-blue)) !important;">
+                    <i class="fas fa-user-circle fa-5x mb-3 opacity-75"></i>
+                    <h3>@Model.NamaLengkap</h3>
+                    <p class="mb-0 opacity-75">@("@" + Model.Username)</p>
+                </div>
+                
+                <div class="p-4">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <th class="text-muted w-25"><i class="fas fa-user me-2"></i> Nama Lengkap</th>
+                                <td>@Model.NamaLengkap</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted w-25"><i class="fas fa-envelope me-2"></i> Email</th>
+                                <td>@Model.Email</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted"><i class="fas fa-key me-2"></i> Password</th>
+                                <td><span class="text-muted fst-italic">(Disembunyikan demi keamanan)</span></td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted w-25"><i class="fas fa-user-tag me-2"></i> Role</th>
+                                <td>@Model.Role</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted"><i class="fas fa-user-tag me-2"></i> Peran / Role</th>
+                                <td>
+                                    @if (Model.UserIsEmployee)
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3 py-2"><i class="fas fa-check me-1"></i> Staff / Pegawai Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary rounded-pill px-3 py-2">Pelanggan / Member</span>
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="text-end mt-4 pt-3 border-top">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-yuru px-4">
+                            <i class="fas fa-edit me-2"></i> Edit Data
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

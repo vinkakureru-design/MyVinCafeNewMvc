@@ -1,0 +1,85 @@
+﻿@model MyVinCafeNewMvc.Models.OrderCafe
+
+@{
+    ViewData["Title"] = "Pesanan Berhasil";
+
+}
+
+<div class="container mt-5 pt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- Header Sukses -->
+                <div class="bg-success text-white text-center py-5">
+                    <i class="fas fa-check-circle fa-4x mb-3"></i>
+                    <h2 class="fw-bold mb-0">Pesanan Berhasil!</h2>
+                    <p class="mb-0 text-white-50">Terima kasih telah memesan di MyVinCafe</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h5 class="text-muted mb-1">Nomor Pesanan</h5>
+                        <h1 class="fw-bold text-primary mb-0">#@Model.Id.ToString("D4")</h1>
+                        <span class="badge bg-warning text-dark mt-2">@Model.StatusPesanan</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                        <span class="text-muted fw-bold">Atas Nama</span>
+                        <span class="fw-bold">@Model.NamaPemesan @(Model.IsMember ? "(Member)" : "")</span>
+                    </div>
+
+                    <!-- List Pesanan -->
+                    <h6 class="fw-bold text-muted mb-3">Ringkasan Item:</h6>
+                    @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+                    {
+                        <ul class="list-group list-group-flush mb-4 border-bottom pb-3">
+                            @foreach (var item in Model.OrderDetails)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-start border-0 px-0 py-2">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">@item.NamaMenu</div>
+                                        <small class="text-muted">@item.Kuantitas x Rp @item.HargaSatuan.ToString("N0")</small>
+                                    </div>
+                                    <span class="fw-bold">Rp @item.SubTotal.ToString("N0")</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center italic mb-4">Detail pesanan tidak ditemukan.</p>
+                    }
+
+                    <!-- Total Harga -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Total Harga</span>
+                        <span class="fw-bold">Rp @Model.TotalHargaAsli.ToString("N0")</span>
+                    </div>
+
+                    @if (Model.IsMember && Model.Diskon > 0)
+                    {
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Diskon Member (5%)</span>
+                            <span>- Rp @Model.Diskon.ToString("N0")</span>
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center mt-3 p-3 bg-light rounded-3 border">
+                        <span class="fw-bold text-muted">Total Bayar</span>
+                        <h4 class="fw-bold text-primary mb-0">Rp @Model.TotalBayar.ToString("N0")</h4>
+                    </div>
+
+                    <div class="alert alert-info text-center small mt-4 mb-0">
+                        <i class="fas fa-info-circle me-1"></i> Silakan tunjukkan layar ini ke kasir untuk proses pembayaran.
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-white border-0 text-center py-4">
+                    <a asp-controller="Customer" asp-action="Menu" class="btn btn-primary rounded-pill px-4 fw-bold">
+                        <i class="fas fa-arrow-left me-2"></i> Kembali ke Menu
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

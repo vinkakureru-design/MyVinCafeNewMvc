@@ -1,0 +1,79 @@
+﻿@model MyVinCafeNewMvc.Models.BahanCafe
+
+@{
+    ViewData["Title"] = "Tambah Bahan Baru";
+}
+
+<div class="page-section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-plus-circle text-primary me-2"></i> Tambah Bahan Baku</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="fas fa-arrow-left me-2"></i> Kembali ke Daftar
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="yuru-card p-4">
+                <!-- ENCTYPE WAJIB UNTUK UPLOAD FOTO BAHAN -->
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-bold"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="NamaBahan" class="form-label small fw-bold">Nama Bahan</label>
+                            <input asp-for="NamaBahan" class="form-control rounded-3" placeholder="Contoh: Biji Kopi Arabika" />
+                            <span asp-validation-for="NamaBahan" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Kategori" class="form-label small fw-bold">Kategori</label>
+                            <select asp-for="Kategori" class="form-select rounded-3">
+                                <option value="">-- Pilih Kategori --</option>
+                                <option value="Biji Kopi">Biji Kopi</option>
+                                <option value="Susu & Creamer">Susu & Creamer</option>
+                                <option value="Sirup & Perasa">Sirup & Perasa</option>
+                                <option value="Bahan Makanan">Bahan Makanan</option>
+                                <option value="Kemasan (Cup/Plastik)">Kemasan (Cup/Plastik)</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                            <span asp-validation-for="Kategori" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Stok" class="form-label small fw-bold">Stok Awal</label>
+                            <input asp-for="Stok" type="number" class="form-control rounded-3" placeholder="Contoh: 50" min="0" />
+                            <span asp-validation-for="Stok" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ButuhStok" class="form-label small fw-bold">Batas Minimum Stok (Peringatan)</label>
+                            <input asp-for="ButuhStok" type="number" class="form-control rounded-3" placeholder="Contoh: 10" min="0" />
+                            <span asp-validation-for="ButuhStok" class="text-danger small"></span>
+                        </div>
+
+                        <!-- UPLOAD FILE FIELD -->
+                        <div class="col-12 mt-3">
+                            <label for="gambarFile" class="form-label small fw-bold">Foto Kemasan/Bahan (Opsional)</label>
+                            <!-- Pastikan name="gambarFile" persis sama dengan parameter di BahanController -->
+                            <input type="file" name="gambarFile" id="gambarFile" class="form-control rounded-3" accept="image/*" />
+                            <small class="text-muted">Format: JPG, PNG. Boleh dibiarkan kosong.</small>
+                        </div>
+
+                        <div class="col-12 text-end mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-yuru px-4 py-2">
+                                <i class="fas fa-save me-2"></i> Simpan Bahan
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

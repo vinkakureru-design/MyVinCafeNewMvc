@@ -1,0 +1,23 @@
+﻿/* Pastikan background halaman pelanggan tidak terpotong sidebar */
+body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: #FFF9F0;
+}
+
+.main-content-admin {
+    margin-left: 250px;
+    padding: 2rem;
+    min-height: 100vh;
+}
+
+.main-content-customer {
+    padding: 2rem 15px;
+    min-height: 100vh;
+}
+
+@media (max-width: 768px) {
+    .main-content-admin {
+        margin-left: 70px;
+        padding: 1.5rem 1rem;
+    }
+}
